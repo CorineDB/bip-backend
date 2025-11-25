@@ -20,29 +20,6 @@ class UpdateNoteConceptuelleRequest extends FormRequest
         return auth()->check() && (($user->hasPermissionTo('modifier-une-note-conceptuelle') || $user->hasPermissionTo('rediger-une-note-conceptuelle')) && in_array($user->profilable_type, [Dpaf::class, Organisation::class]) && $user->profilable->ministere);
     }
 
-    /**
-     * Prépare les données pour la validation en transformant documents_mou.* en documents.*
-     */
-    protected function prepareForValidation(): void
-    {
-        // Si documents_mou existe, fusionner avec documents
-        if ($this->has('documents_mou')) {
-            $documents = $this->input('documents', []);
-            $documentsMou = $this->input('documents_mou', []);
-
-            // Fusionner les deux tableaux
-            $mergedDocuments = array_merge($documents, $documentsMou);
-
-            // Remplacer documents avec la version fusionnée
-            $this->merge([
-                'documents' => $mergedDocuments
-            ]);
-
-            // Optionnel : supprimer documents_mou pour éviter toute confusion
-            $this->request->remove('documents_mou');
-        }
-    }
-
     public function rules(): array
     {
         return [
